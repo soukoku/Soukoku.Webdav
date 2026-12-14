@@ -2,6 +2,8 @@
   <Folder Name="/_common/">
     <File Path=".gitignore" />
     <File Path="Build.cmd" />
+    <File Path="CLIENT-DESIGN.md" />
+    <File Path="DESIGN.md" />
     <File Path="LICENSE" />
     <File Path="src/Directory.Build.props" />
   </Folder>
