@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/_common/">
+    <File Path=".gitignore" />
+    <File Path="Build.cmd" />
+    <File Path="LICENSE" />
+    <File Path="src/Directory.Build.props" />
+  </Folder>
+  <Project Path="samples/Webapp/Webapp.csproj" Id="6da7324e-54b9-4b83-ac70-4dafa0fa4798" />
+  <Project Path="src/Soukoku.Webdav/Soukoku.Webdav.csproj" Id="093cc118-f640-42cf-8137-0ff0fcda0221" />
+</Solution>

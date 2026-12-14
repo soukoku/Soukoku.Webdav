@@ -1,0 +1,11 @@
+@Webapp_HostAddress = http://localhost:5258
+
+GET {{Webapp_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{Webapp_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
