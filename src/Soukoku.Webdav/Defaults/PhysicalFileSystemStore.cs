@@ -5,6 +5,13 @@ using System.Xml.Linq;
 
 namespace Soukoku.Webdav;
 
+/// <summary>Stores WebDAV resources in a physical directory and persistent properties in a separate XML snapshot.</summary>
+/// <remarks>
+/// Intended for a single process without unrelated external writers. Calls require external coordination;
+/// registration through <see cref="WebdavBuilder"/> supplies it. Symbolic links and reparse points are rejected.
+/// File metadata reads hash the entire content to produce a strong SHA-256 entity tag.
+/// File replacement and property-snapshot replacement are individually atomic, not a combined transaction.
+/// </remarks>
 public sealed class PhysicalFileSystemStore : IWebdavStore
 {
     private static readonly XNamespace Dav = "DAV:";
@@ -13,6 +20,12 @@ public sealed class PhysicalFileSystemStore : IWebdavStore
     private readonly string propertyFile;
     private Dictionary<string, Dictionary<XName, XElement>> properties;
 
+    /// <summary>Creates missing directories and loads the persistent property snapshot, if present.</summary>
+    /// <param name="options">Absolute, non-overlapping content and metadata directory paths.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="options"/> is null.</exception>
+    /// <exception cref="ArgumentException">The configured directories are not absolute or overlap.</exception>
+    /// <exception cref="WebdavException">A directory path traverses a symbolic link or reparse point.</exception>
+    /// <remarks>Invalid stored XML and filesystem failures propagate to the caller; metadata is not silently discarded.</remarks>
     public PhysicalFileSystemStore(PhysicalFileSystemOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
@@ -30,9 +43,11 @@ public sealed class PhysicalFileSystemStore : IWebdavStore
         properties = ReadProperties();
     }
 
+    /// <summary>Gets ordinal, case-insensitive comparison on Windows and ordinal comparison elsewhere.</summary>
     public StringComparer PathComparer { get; } =
         OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
 
+    /// <inheritdoc/>
     public async ValueTask<WebdavResource?> GetAsync(string path, CancellationToken cancellationToken)
     {
         var physical = Resolve(path);
@@ -53,6 +68,7 @@ public sealed class PhysicalFileSystemStore : IWebdavStore
                 values?.GetValueOrDefault(Dav + "getcontentlanguage")?.Value));
     }
 
+    /// <inheritdoc/>
     public async IAsyncEnumerable<WebdavResource> GetChildrenAsync(string path,
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
@@ -66,9 +82,11 @@ public sealed class PhysicalFileSystemStore : IWebdavStore
         }
     }
 
+    /// <inheritdoc/>
     public ValueTask<Stream> OpenReadAsync(string path, CancellationToken cancellationToken) =>
         ValueTask.FromResult<Stream>(OpenFile(Resolve(path)));
 
+    /// <inheritdoc/>
     public async ValueTask PutAsync(string path, Stream content, WebdavContentMetadata contentMetadata,
         CancellationToken cancellationToken)
     {
@@ -106,6 +124,7 @@ public sealed class PhysicalFileSystemStore : IWebdavStore
         }
     }
 
+    /// <inheritdoc/>
     public ValueTask CreateCollectionAsync(string path, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -113,6 +132,7 @@ public sealed class PhysicalFileSystemStore : IWebdavStore
         return ValueTask.CompletedTask;
     }
 
+    /// <inheritdoc/>
     public async ValueTask DeleteAsync(string path, CancellationToken cancellationToken)
     {
         var physical = Resolve(path);
@@ -128,6 +148,7 @@ public sealed class PhysicalFileSystemStore : IWebdavStore
         }
     }
 
+    /// <inheritdoc/>
     public async ValueTask MoveAsync(string source, string destination, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -157,6 +178,7 @@ public sealed class PhysicalFileSystemStore : IWebdavStore
         await PersistPropertiesAsync(updated, cancellationToken);
     }
 
+    /// <inheritdoc/>
     public ValueTask<IReadOnlyDictionary<XName, XElement>> GetPropertiesAsync(
         string path, CancellationToken cancellationToken) =>
         ValueTask.FromResult<IReadOnlyDictionary<XName, XElement>>(
@@ -164,6 +186,7 @@ public sealed class PhysicalFileSystemStore : IWebdavStore
                 ? values.Where(p => p.Key.Namespace != Dav).ToDictionary(p => p.Key, p => new XElement(p.Value))
                 : new Dictionary<XName, XElement>());
 
+    /// <inheritdoc/>
     public async ValueTask SetPropertiesAsync(string path, IReadOnlyDictionary<XName, XElement> values,
         CancellationToken cancellationToken)
     {

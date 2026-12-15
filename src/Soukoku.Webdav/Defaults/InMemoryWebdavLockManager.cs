@@ -3,12 +3,22 @@ using Microsoft.Extensions.Logging;
 
 namespace Soukoku.Webdav;
 
+/// <summary>Tracks expiring WebDAV write locks in memory for a single application instance.</summary>
+/// <param name="comparer">The associated store's path comparison rules.</param>
+/// <param name="timeProvider">The clock supplying monotonic timestamps for lock expiration.</param>
+/// <param name="logger">An optional logger for lock lifecycle events; tokens and owner XML are not logged.</param>
+/// <remarks>
+/// Not thread-safe; serialize calls with resource mutations using the mount's coordinator.
+/// Locks expire on access and are lost on process restart. Ownership and submitted-token checks
+/// are performed by the engine, not by direct calls to this manager.
+/// </remarks>
 public sealed class InMemoryWebdavLockManager(StringComparer comparer, TimeProvider timeProvider,
     ILogger<InMemoryWebdavLockManager>? logger = null)
     : IWebdavLockManager
 {
     private readonly Dictionary<string, WebdavLock> locks = new(StringComparer.Ordinal);
 
+    /// <inheritdoc/>
     public IReadOnlyList<WebdavLock> GetActiveLocks()
     {
         foreach (var item in locks.Values.ToArray())
@@ -24,6 +34,7 @@ public sealed class InMemoryWebdavLockManager(StringComparer comparer, TimeProvi
         }).ToArray();
     }
 
+    /// <inheritdoc/>
     public WebdavLock Create(string path, string principal, bool shared, bool infiniteDepth,
         XElement? owner, TimeSpan timeout)
     {
@@ -41,6 +52,7 @@ public sealed class InMemoryWebdavLockManager(StringComparer comparer, TimeProvi
         return item;
     }
 
+    /// <inheritdoc/>
     public WebdavLock Refresh(string token, TimeSpan timeout)
     {
         _ = GetActiveLocks();
@@ -52,6 +64,7 @@ public sealed class InMemoryWebdavLockManager(StringComparer comparer, TimeProvi
         return item;
     }
 
+    /// <inheritdoc/>
     public void Remove(string token)
     {
         if (locks.Remove(token, out var item))
