@@ -32,10 +32,22 @@ The [sample application](samples/Webapp/Program.cs) maps `/dav` using
 These runtime directories are excluded from source control. The sample is
 explicitly anonymous for local demonstration, not production authoring.
 
+On its first run, it copies the tracked [demo files](samples/Webapp/DemoFiles)
+into the content directory without replacing existing files: a welcome guide,
+a rich-text document, and a CSV spreadsheet. A marker in the metadata directory
+prevents subsequent starts from restoring deleted files or replacing edits.
+The originals are also included in build and publish output.
+
 ```powershell
-dotnet run --project samples\Webapp\Webapp.csproj
+dotnet run --project samples\Webapp\Webapp.csproj --launch-profile http
 dotnet test tests\Soukoku.Webdav.Tests\Soukoku.Webdav.Tests.csproj
 ```
+
+With the HTTP launch profile, use `http://localhost:5258/dav/` in a WebDAV client,
+or open `http://localhost:5258/dav/Welcome.txt` directly. Collection GET requests
+do not provide an HTML directory listing; use PROPFIND instead.
+The [sample requests](samples/Webapp/Webapp.http) demonstrate discovery and downloads.
+Only disposable local data should be used with this anonymous demo.
 
 In production, register the host's authentication handlers and authoring policy,
 then use `.RequireAuthorization("Documents")` on the mapped endpoint.

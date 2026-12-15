@@ -5,7 +5,29 @@ Accept: application/json
 
 ###
 
-GET {{Webapp_HostAddress}}/weatherforecast/
-Accept: application/json
+OPTIONS {{Webapp_HostAddress}}/dav/
+
+###
+
+PROPFIND {{Webapp_HostAddress}}/dav/
+Depth: 1
+Content-Type: application/xml
+
+<?xml version="1.0" encoding="utf-8"?>
+<d:propfind xmlns:d="DAV:">
+  <d:allprop />
+</d:propfind>
+
+###
+
+GET {{Webapp_HostAddress}}/dav/Welcome.txt
+
+###
+
+GET {{Webapp_HostAddress}}/dav/Documents/Meeting%20notes.rtf
+
+###
+
+GET {{Webapp_HostAddress}}/dav/Data/inventory.csv
 
 ###

@@ -15,4 +15,8 @@
 		<ProjectReference Include="..\..\src\Soukoku.Webdav\Soukoku.Webdav.csproj" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<Content Include="DemoFiles\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+	</ItemGroup>
+
 </Project>

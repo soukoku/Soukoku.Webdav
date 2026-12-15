@@ -1,0 +1,28 @@
+Welcome to the Soukoku.Webdav demo
+================================
+
+This WebDAV collection contains editable sample files:
+
+  Welcome.txt                    This guide (plain text).
+  Documents/Meeting notes.rtf     A small rich-text document for a word processor.
+  Data/inventory.csv             A small table for a spreadsheet application.
+
+Run the sample with its HTTP launch profile:
+
+  dotnet run --project samples\Webapp\Webapp.csproj --launch-profile http
+
+The default WebDAV address is http://localhost:5258/dav/.
+Use a WebDAV client to list the collection, download and edit files, create
+folders, and try COPY, MOVE, LOCK, and UNLOCK. Client-specific compatibility
+has not yet been certified.
+
+For direct HTTP requests, use the sample's Webapp.http file.
+GET /dav/Welcome.txt downloads this file. PROPFIND /dav/ lists resources;
+GET on a collection is not an HTML directory browser.
+
+The demo copies its original files from DemoFiles into App_Data/Documents
+once, preserving any files that already exist. Later edits and deletions
+survive application restarts. Lock state does not survive a restart.
+
+WARNING: This sample permits anonymous reads and writes. Run it locally
+with disposable data, not as a public or production document server.
