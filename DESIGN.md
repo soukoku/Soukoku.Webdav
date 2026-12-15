@@ -255,6 +255,18 @@ are necessary. Do not silently take over the application's root `OPTIONS`.
 Keep the initial implementation in the main library, organized by
 responsibility. Do not create a separate package for every interface.
 
+Source files follow this layout:
+
+- The project root contains public contracts, options, models, the builder, and
+  registration extensions, with each public type/interface in its own file.
+- `Defaults` contains the concrete physical store, in-memory lock manager,
+  coordinator, and default resource authorizer, each in its own file.
+- `Logic` contains the protocol engine, condition parsing, mount state, and
+  resource-path helpers.
+
+Folder organization does not change the `Soukoku.Webdav` namespace or public API;
+public default implementations remain accessible under their existing names.
+
 | Component | Responsibility |
 | --- | --- |
 | Endpoint adapter | Resolve mount, invoke protocol engine, attach endpoint metadata |

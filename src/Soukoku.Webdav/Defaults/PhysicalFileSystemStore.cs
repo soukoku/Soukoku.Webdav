@@ -5,12 +5,6 @@ using System.Xml.Linq;
 
 namespace Soukoku.Webdav;
 
-public sealed class PhysicalFileSystemOptions
-{
-    public string RootPath { get; set; } = "";
-    public string MetadataPath { get; set; } = "";
-}
-
 public sealed class PhysicalFileSystemStore : IWebdavStore
 {
     private static readonly XNamespace Dav = "DAV:";
