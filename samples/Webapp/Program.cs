@@ -10,7 +10,11 @@ public class Program
         var builder = WebApplication.CreateBuilder(args);
 
         // Add services to the container.
-        builder.AddWebdav();
+        builder.Services.AddWebdav().AddPhysicalFileSystem(options =>
+        {
+            options.RootPath = Path.Combine(builder.Environment.ContentRootPath, "App_Data", "Documents");
+            options.MetadataPath = Path.Combine(builder.Environment.ContentRootPath, "App_Data", "WebdavMetadata");
+        });
 
         builder.Services.AddControllers();
         // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -28,7 +32,8 @@ public class Program
 
         app.UseAuthorization();
 
-        app.MapWebdav();
+        // Local demonstration only; production hosts should require an authoring policy.
+        app.MapWebdav("/dav").AllowAnonymous();
         app.MapControllers();
 
         app.Run();

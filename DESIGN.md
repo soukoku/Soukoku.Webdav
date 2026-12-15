@@ -1,12 +1,109 @@
 # Soukoku.Webdav server-side design
 
-Status: proposed implementation plan, incorporating the requirements confirmed
-on 2026-12-14. No protocol implementation is introduced by this document.
+Status: an experimental single-instance server implementation now exists,
+following the requirements confirmed on 2026-12-14. The architecture and
+release gates below remain the target; implementation is not equivalent to
+independently verified RFC conformance or real-client certification.
 
 This document covers the ASP.NET Core WebDAV server library. The separate
 [Windows client-side design](CLIENT-DESIGN.md) covers a WebDAV-backed mounted
 cloud drive intended as an alternative to the deprecated Windows WebClient
 service. The server remains independently usable by other WebDAV clients.
+
+## Implementation status and usage
+
+Implemented in the first server iteration:
+
+- Endpoint routing for the twelve HTTP/WebDAV methods listed below, including
+  mount roots, route groups, endpoint authorization conventions, and named stores.
+- A writable physical provider with streaming/staged file replacement, strong
+  SHA-256 content validators, range/conditional reads, and namespace operations.
+- Persistent XML dead properties and content metadata outside the content root;
+  property batches commit through atomic snapshot replacement.
+- Exclusive/shared write locks, depth/inherited coverage, acquisition,
+  discovery, refresh, expiry, ownership checks, and unlock.
+- A shared per-mount coordinator for lock checks and mutations, plus pluggable
+  store, authorization, lock-manager, and coordinator contracts.
+- Configurable request/body/property/traversal limits, cancellation, DAV error
+  responses, and structured request/failure logging.
+
+The [sample application](samples/Webapp/Program.cs) maps `/dav` using
+`App_Data/Documents` for content and `App_Data/WebdavMetadata` for metadata.
+These runtime directories are excluded from source control. The sample is
+explicitly anonymous for local demonstration, not production authoring.
+
+```powershell
+dotnet run --project samples\Webapp\Webapp.csproj
+dotnet test tests\Soukoku.Webdav.Tests\Soukoku.Webdav.Tests.csproj
+```
+
+In production, register the host's authentication handlers and authoring policy,
+then use `.RequireAuthorization("Documents")` on the mapped endpoint.
+The default resource authorizer permits operations inside the endpoint boundary;
+replace `IWebdavAuthorizer` for resource-specific rules. It is called for
+reads, property access, writes, membership changes, locking, and recursive
+operations. COPY additionally requires permission to read source properties
+and write destination properties. An authenticated lock owner needs a stable
+name-identifier claim or identity name. Anonymous clients share an anonymous
+principal but must still submit the applicable token.
+
+Additional mounts use `AddPhysicalFileSystem(configure, name: "archive")` and
+`MapWebdav("/archive", storeName: "archive")`. Physical content and metadata roots
+must not overlap other registered physical roots. Mount aliases using the same
+store name share coordination and lock state; do not independently register the
+same underlying storage through custom providers.
+
+Custom providers use `AddStore(factory, name, configure, locks, coordinator)`.
+The mount owns the instances returned by these factories and disposes disposable
+instances on shutdown. Store paths are normalized, mount-relative paths starting
+with `/`; the root is `/`. Providers must supply stable read streams, accurate
+resource metadata, strong entity tags for files, and their path comparer.
+Store/lock-manager calls are coordinated by the mount. A replacement coordinator
+and lock manager must protect the same shared storage boundary.
+
+### Remaining verification and operational limits
+
+- Office, Windows Mini-Redirector, Acrobat/Reader, and the planned Windows drive
+  client have not been exercised. No versioned client compatibility is claimed.
+- Independent conformance tooling, proxy/IIS deployment tests, and a complete
+  distributed-provider conformance suite remain release work. OPTIONS advertises
+  the implemented class 1/2 protocol surface; this is not external certification.
+- Locks are process-memory only. One process and no external content writers are
+  supported. Restart drops locks while retaining content and properties.
+- Metadata uses one XML snapshot per physical store, rewritten on change. This
+  avoids a runtime database dependency for the initial modest-sized provider.
+  It is not a high-throughput metadata backend.
+- Content and metadata are not a single crash-atomic transaction. A storage
+  failure after a content/namespace change may leave a partially completed
+  operation; failures are reported, not converted to successful responses.
+  Back up content and metadata together and inspect/reconcile failed operations.
+- Metadata inspection currently hashes file contents to produce strong ETags.
+  Requests serialize their metadata/mutation phase per mount; opened download
+  streams run outside the gate. Large-tree performance needs measurement.
+- PUT stages incoming bodies in a temporary file before entering the mutation
+  gate, enforces the upload limit, then rechecks locks and conditions. GET/HEAD
+  stream from an opened content version. Partial or content-encoded PUT is not
+  supported.
+- The content root cannot be deleted/moved or replaced, cross-origin and
+  cross-mount destinations are rejected, and source/destination tree overlap
+  is rejected. Collections cannot be downloaded as an archive or browsed as HTML.
+- Symbolic links/reparse points, encoded path separators, dot segments, and
+  Windows device/alias names are rejected. Correct deployment permissions and
+  exclusive ownership of the physical/metadata roots remain essential.
+- Resource limits default to 1 GiB per upload, 1 MiB per XML body or resource's
+  dead-property values, 10,000 traversed resources, and five minutes per request.
+  Locks default to 30 minutes and are capped at seven days. Configure these
+  through `WebdavOptions`; also align host/proxy request and body limits.
+- Native IIS WebDAV module/handler mappings must not intercept this mount.
+  Configure trusted forwarded headers and `PathBase` in the host before routing.
+  Configure desktop clients to receive authentication challenges, not HTML
+  login redirects. Do not expose this provider through static-file middleware.
+
+The [integration tests](tests/Soukoku.Webdav.Tests/ServerTests.cs) run on .NET 10
+and .NET 11. They cover wire-level methods/conditions, metadata persistence and
+rollback, ownership/depth/shared locks, deterministic write/lock ordering,
+in-flight upload revalidation, restart behavior, resource authorization,
+mount isolation, route groups, `PathBase`, and an actual Kestrel HTTP connection.
 
 ## 1. Decision
 
@@ -98,22 +195,22 @@ Retain Mini-Redirector compatibility for migration while it remains available.
 Deprecation does not establish a removal date or mean that WebDAV itself is
 deprecated.
 
-## 3. Repository starting point
+## 3. Initial repository baseline
 
-- [RegisterExtensions.cs](src/Soukoku.Webdav/RegisterExtensions.cs) contains only
-  registration/middleware placeholders.
+- [RegisterExtensions.cs](src/Soukoku.Webdav/RegisterExtensions.cs) originally
+  contained only registration/middleware placeholders.
 - [Soukoku.Webdav.csproj](src/Soukoku.Webdav/Soukoku.Webdav.csproj) already
   references `Microsoft.AspNetCore.App` and targets .NET 10 and .NET 11.
-- The [sample](samples/Webapp/Program.cs) calls `MapWebdav`, while the library
-  currently declares only `UseWebdav`. Implementation must reconcile this.
-- No WebDAV protocol implementation or test project was found.
+- The [sample](samples/Webapp/Program.cs) originally called `MapWebdav`, while
+  the library declared only `UseWebdav`; the implementation reconciles this.
+- No protocol implementation or test project existed at design time.
 
 Retain the existing target frameworks during implementation unless separately
 changed. This design does not require a framework upgrade.
 
 ## 4. Public integration
 
-Proposed API shape, not existing working API:
+Implemented API shape; the host registers its authentication and named policy:
 
 ```csharp
 builder.Services
@@ -176,10 +273,10 @@ Do not use the literal request URL or decoded route value as a lock key without
 canonicalization.
 
 The physical provider implements ordinary filesystem content operations.
-Keep internal metadata outside the served tree. A transactional embedded
-metadata store, such as SQLite, is the recommended implementation for persistent
-dead properties; choose its dependency during provider implementation, not in
-this documentation change. Do not put custom property data into public
+Internal metadata stays outside the served tree. The first implementation uses
+an atomically replaced XML property snapshot under the single-instance mutation
+gate rather than introducing SQLite. A database-backed provider remains an
+option when scale warrants it. Do not put custom property data into public
 downloadable sidecar files.
 
 Store contracts must describe their capabilities and failures explicitly.

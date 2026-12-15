@@ -6,6 +6,9 @@
 # dotenv files
 .env
 
+# Local WebDAV sample content and metadata
+/samples/Webapp/App_Data/
+
 # User-specific files
 *.rsuser
 *.suo

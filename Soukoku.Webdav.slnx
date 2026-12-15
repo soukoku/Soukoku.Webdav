@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/tests/">
+    <Project Path="tests/Soukoku.Webdav.Tests/Soukoku.Webdav.Tests.csproj" />
+  </Folder>
   <Folder Name="/_common/">
     <File Path=".gitignore" />
     <File Path="Build.cmd" />
