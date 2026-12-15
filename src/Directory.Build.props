@@ -11,13 +11,14 @@
 		<FileVersion>$(VersionPrefix)</FileVersion>
 		<PackageProjectUrl>https://github.com/soukoku/Soukoku.Webdav</PackageProjectUrl>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
-		<!--<PackageIcon>Package-Icon.png</PackageIcon>-->
+		<PackageIcon>Package-Icon.png</PackageIcon>
 		<RepositoryUrl>https://github.com/soukoku/Soukoku.Webdav</RepositoryUrl>
 		<RepositoryType>GIT</RepositoryType>
 		<NeutralLanguage>en-US</NeutralLanguage>
 		<SatelliteResourceLanguages>en</SatelliteResourceLanguages>
 		<Copyright>Eugene Wang 2016</Copyright>
 		<Authors>Eugene Wang</Authors>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
 
 		<LangVersion>15</LangVersion>
 		<!--don't warn missing xml docs, naming conventions, and suppressions-->
@@ -32,9 +33,10 @@
 		<AllowedOutputExtensionsInPackageBuildOutputFolder>$(AllowedOutputExtensionsInPackageBuildOutputFolder);.pdb</AllowedOutputExtensionsInPackageBuildOutputFolder>
 	</PropertyGroup>
 
-	<!--<ItemGroup>
-    <None Include="../../Package-Icon.png" Pack="true" PackagePath="\"/>
-  </ItemGroup>-->
+	<ItemGroup>
+		<None Include="../../README.md" Pack="true" PackagePath="\" />
+		<None Include="../../Package-Icon.png" Pack="true" PackagePath="\" />
+	</ItemGroup>
 
 	<ItemGroup>
 		<PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.101" PrivateAssets="All" />
