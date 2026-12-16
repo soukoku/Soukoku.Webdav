@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>WebDAV Demo | Soukoku</title>
+  <link rel="stylesheet" href="site.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Soukoku WebDAV demo home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M5 10.5A2.5 2.5 0 0 1 7.5 8h6l2 2h9A2.5 2.5 0 0 1 27 12.5v11a2.5 2.5 0 0 1-2.5 2.5h-17A2.5 2.5 0 0 1 5 23.5v-13Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="m11 18 2.5-2.5M11 18l2.5 2.5M11 18h10m0 0-2.5-2.5M21 18l-2.5 2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span>Soukoku<span class="brand-divider">/</span><strong>WebDAV</strong></span>
+      </a>
+      <span class="topbar-label"><span class="status-dot"></span> SAMPLE WORKSPACE</span>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <div class="eyebrow"><span></span> INTERACTIVE DEMO</div>
+        <h1 id="page-title">Your files, <em>within reach.</em></h1>
+        <p>Explore a WebDAV collection and try opening a sample directly in its desktop app.</p>
+        <div class="notice">
+          <span class="notice-icon" aria-hidden="true">!</span>
+          <p><strong>A note before you start</strong><br>
+            This demo allows anonymous reads and writes. Run it locally with disposable data only.</p>
+        </div>
+      </section>
+
+      <section class="documents" aria-labelledby="documents-title">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow small">THE COLLECTION</div>
+            <h2 id="documents-title">Sample files</h2>
+          </div>
+          <span class="file-count">04 DOCUMENTS</span>
+        </div>
+        <div class="card-grid">
+          <article class="card">
+            <div class="card-top">
+              <span class="file-icon word" aria-hidden="true"><span>W</span></span>
+              <span class="file-type">DOCUMENT <span>·</span> DOCX</span>
+            </div>
+            <h3>Meeting notes</h3>
+            <p>A shared agenda, ready for your notes and edits.</p>
+            <div class="card-actions">
+              <a class="open-link" data-office="ms-word" href="dav/Documents/Meeting%20notes.docx">Open in Word <span aria-hidden="true">↗</span></a>
+              <a class="download-link" href="dav/Documents/Meeting%20notes.docx" download>Download<span class="sr-only"> Meeting notes</span></a>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card-top">
+              <span class="file-icon excel" aria-hidden="true"><span>X</span></span>
+              <span class="file-type">SPREADSHEET <span>·</span> XLSX</span>
+            </div>
+            <h3>Inventory</h3>
+            <p>A simple workbook to explore spreadsheet editing.</p>
+            <div class="card-actions">
+              <a class="open-link" data-office="ms-excel" href="dav/Data/inventory.xlsx">Open in Excel <span aria-hidden="true">↗</span></a>
+              <a class="download-link" href="dav/Data/inventory.xlsx" download>Download<span class="sr-only"> Inventory</span></a>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card-top">
+              <span class="file-icon powerpoint" aria-hidden="true"><span>P</span></span>
+              <span class="file-type">PRESENTATION <span>·</span> PPTX</span>
+            </div>
+            <h3>Project overview</h3>
+            <p>A short slide deck for trying a shared workflow.</p>
+            <div class="card-actions">
+              <a class="open-link" data-office="ms-powerpoint" href="dav/Presentations/Project%20overview.pptx">Open in PowerPoint <span aria-hidden="true">↗</span></a>
+              <a class="download-link" href="dav/Presentations/Project%20overview.pptx" download>Download<span class="sr-only"> Project overview</span></a>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card-top">
+              <span class="file-icon pdf" aria-hidden="true"><span>PDF</span></span>
+              <span class="file-type">REVIEW GUIDE <span>·</span> PDF</span>
+            </div>
+            <h3>Review guide</h3>
+            <p>A quick guide to trying a document review.</p>
+            <div class="card-actions">
+              <a class="open-link" href="dav/Documents/Review%20guide.pdf">Open PDF <span aria-hidden="true">↗</span></a>
+              <a class="download-link" href="dav/Documents/Review%20guide.pdf" download>Download<span class="sr-only"> Review guide</span></a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="help" aria-labelledby="help-title">
+        <div class="help-symbol" aria-hidden="true">i</div>
+        <div>
+          <h2 id="help-title">Opening a file</h2>
+          <p>Word, Excel, and PowerPoint links ask the browser to open the corresponding installed app with the WebDAV URL.
+            You may need to approve the prompt. Behavior depends on your browser, Office installation, and client configuration;
+            interoperability has not been certified.</p>
+          <p>PDF opens with your browser or configured PDF handler. Downloads are a fallback and may not save changes back to WebDAV.
+            You can also connect a WebDAV client to <a href="dav/">the collection URL</a> (it is not a browser file listing).</p>
+          <noscript><p>JavaScript is required for Office app links; without it, those links download or open the files in the browser.</p></noscript>
+        </div>
+      </section>
+    </main>
+    <footer><span>Soukoku.Webdav</span><span>AN EXPERIMENTAL WEBDAV SERVER</span></footer>
+  </div>
+</body>
+</html>

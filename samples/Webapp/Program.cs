@@ -35,6 +35,9 @@ public class Program
 
         app.UseHttpsRedirection();
 
+        app.UseDefaultFiles();
+        app.UseStaticFiles();
+
         app.UseAuthorization();
 
         // Local demonstration only; production hosts should require an authoring policy.

@@ -44,7 +44,10 @@ dotnet run --project samples\Webapp\Webapp.csproj --launch-profile http
 dotnet test tests\Soukoku.Webdav.Tests\Soukoku.Webdav.Tests.csproj
 ```
 
-With the HTTP launch profile, use `http://localhost:5258/dav/` in a WebDAV client,
+With the HTTP launch profile, open `http://localhost:5258/` for the demo home page
+and its Office launch and download links. Office links request desktop editing
+of the WebDAV URL; availability and behavior depend on client configuration.
+Alternatively, use `http://localhost:5258/dav/` in a WebDAV client,
 or open `http://localhost:5258/dav/Welcome.txt` directly. Collection GET requests
 do not provide an HTML directory listing; use PROPFIND instead.
 The [sample requests](samples/Webapp/Webapp.http) demonstrate discovery and downloads.
