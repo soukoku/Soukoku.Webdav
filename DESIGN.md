@@ -34,8 +34,9 @@ explicitly anonymous for local demonstration, not production authoring.
 
 On its first run, it copies the tracked [demo files](samples/Webapp/DemoFiles)
 into the content directory without replacing existing files: a welcome guide,
-a rich-text document, and a CSV spreadsheet. A marker in the metadata directory
-prevents subsequent starts from restoring deleted files or replacing edits.
+RTF, Word, PDF, CSV, Excel, and PowerPoint documents. Existing demos receive the
+additional document formats once on the next start. Markers in the metadata
+directory prevent subsequent starts from restoring deleted files or replacing edits.
 The originals are also included in build and publish output.
 
 ```powershell

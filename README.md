@@ -234,7 +234,9 @@ Connect a WebDAV client to `http://localhost:5258/dav/`, or download
 `http://localhost:5258/dav/Welcome.txt` in a browser.
 
 The [sample application](samples/Webapp/Program.cs) seeds a welcome guide,
-RTF document, and CSV spreadsheet once, without overwriting existing files.
+RTF and Word documents, a PDF, CSV and Excel spreadsheets, and a PowerPoint
+presentation without overwriting existing files. Existing demos receive the
+new document formats once on the next start.
 Runtime content and metadata live under its ignored `App_Data` directory.
 Edits and deletions survive restarts; locks do not. The original
 [demo files](samples/Webapp/DemoFiles) remain unchanged.

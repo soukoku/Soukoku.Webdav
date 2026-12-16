@@ -31,3 +31,19 @@ GET {{Webapp_HostAddress}}/dav/Documents/Meeting%20notes.rtf
 GET {{Webapp_HostAddress}}/dav/Data/inventory.csv
 
 ###
+
+GET {{Webapp_HostAddress}}/dav/Documents/Meeting%20notes.docx
+
+###
+
+GET {{Webapp_HostAddress}}/dav/Documents/Review%20guide.pdf
+
+###
+
+GET {{Webapp_HostAddress}}/dav/Data/inventory.xlsx
+
+###
+
+GET {{Webapp_HostAddress}}/dav/Presentations/Project%20overview.pptx
+
+###
